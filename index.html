@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diário de trading</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Diário">
+<meta name="theme-color" content="#08080a">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* layout: menu lateral (gaveta no telemóvel), 5 indicadores, calendário + operações + médias */
+:root{--bg:#08080a;--card:#111115;--ink:#f4f4f5;--mute:#94949f;--line:#26262e;--acc:#e5202e;--up:#2fc97e;--down:#ff4d57;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27640%27%20height%3D%27240%27%20opacity%3D%270.13%27%3E%3Cpath%20stroke%3D%27%232fc97e%27%20stroke-width%3D%271%27%20d%3D%27M8%20158V180%27/%3E%3Crect%20fill%3D%27%232fc97e%27%20x%3D%274%27%20y%3D%27164%27%20width%3D%278%27%20height%3D%276%27/%3E%3Cpath%20stroke%3D%27%23e5202e%27%20stroke-width%3D%271%27%20d%3D%27M24%20160V184%27/%3E%3Crect%20fill%3D%27%23e5202e%27%20x%3D%2720%27%20y%3D%27164%27%20width%3D%278%27%20height%3D%2715%27/%3E%3Cpath%20stroke%3D%27%23e5202e%27%20stroke-width%3D%271%27%20d%3D%27M40%20174V196%27/%3E%3Crect%20fill%3D%27%23e5202e%27%20x%3D%2736%27%20y%3D%27179%27%20width%3D%278%27%20height%3D%278%27/%3E%3Cpath%20stroke%3D%27%23e5202e%27%20stroke-width%3D%271%27%20d%3D%27M56%20183V216%27/%3E%3Crect%20fill%3D%27%23e5202e%27%20x%3D%2752%27%20y%3D%27187%27%20width%3D%278%27%20height%3D%2711%27/%3E%3Cpath%20stroke%3D%27%23e5202e%27%20stroke-width%3D%271%27%20d%3D%27M72%20191V206%27/%3E%3Crect%20fill%3D%27%23e5202e%27%20x%3D%2768%27%20y%3D%27198%27%20width%3D%278%27%20height%3D%274%27/%3E%3Cpath%20stroke%3D%27%232fc97e%27%20stroke-width%3D%271%27%20d%3D%27M88%20169V210%27/%3E%3Crect%20fill%3D%27%232fc97e%27%20x%3D%2784%27%20y%3D%27179%27%20width%3D%278%27%20height%3D%2721%27/%3E%3Cpath%20stroke%3D%27%232fc97e%27%20stroke-width%3D%271%27%20d%3D%27M104%20150V184%27/%3E%3Crect%20fill%3D%27%232fc97e%27%20x%3D%27100%27%20y%3D%27157%27%20width%3D%278%27%20height%3D%2722%27/%3E%3Cpath%20stroke%3D%27%23e5202e%27%20stroke-width%3D%271%27%20d%3D%27M120%20147V170%27/%3E%3Crect%20fill%3D%27%23e5202e%27%20x%3D%27116%27%20y%3D%27157%27%20width%3D%278%27%20height%3D%279%27/%3E%3Cpath%20stroke%3D%27%23e5202e%27%20stroke-width%3D%271%27%20d%3D%27M136%20161V183%27/%3E%3Crect%20fill%3D%27%23e5202e%27%20x%3D%27132%27%20y%3D%27166%27%20width%3D%278%27%20height%3D%2710%27/%3E%3Cpath%20stroke%3D%27%23e5202e%27%20stroke-width%3D%271%27%20d%3D%27M152%20162V203%27/%3E%3Crect%20fill%3D%27%23e5202e%27%20x%3D%27148%27%20y%3D%27176%27%20width%3D%278%27%20height%3D%2714%27/%3E%3Cpath%20stroke%3D%27%232fc97e%27%20stroke-width%3D%271%27%20d%3D%27M168%20154V203%27/%3E%3Crect%20fill%3D%27%232fc97e%27%20x%3D%27164%27%20y%3D%27167%27%20width%3D%278%27%20height%3D%2723%27/%3E%3Cpath%20stroke%3D%27%232fc97e%27%20stroke-width%3D%271%27%20d%3D%27M184%20162V177%27/%3E%3Crect%20fill%3D%27%232fc97e%27%20x%3D%27180%27%20y%3D%27166%27%20width%3D%278%27%20height%3D%274%27/%3E%3Cpath%20stroke%3D%27%232fc97e%27%20stroke-width%3D%271%27%20d%3D%27M200%20130V183%27/%3E%3Crect%20fill%3D%27%232fc97e%27%20x%3D%27196%27%20y%3D%27142%27%20width%3D%278%27%20height%3D%2724%27/%3E%3Cpath%20stroke%3D%27%232fc97e%27%20stroke-width%3D%271%27%20d%3D%27M216%20116V152%27/%3E%3Crect%20fill%3D%27%232fc97e%27%20x%3D%27212%27%20y%3D%27124%27%20width%3D%278%27%20height%3D%2718%27/%3E%3Cpath%20stroke%3D%27%232fc97e%27%20stroke-width%3D%271%27%20d%3D%27M232%2095V129%27/%3E%3Crect%20fill%3D%27%232fc97e%27%20x%3D%27228%27%20y%3D%27107%27%20width%3D%278%27%20height%3D%2717%27/%3E%3Cpath%20stroke%3D%27%23e5202e%27%20stroke-width%3D%271%27%20d%3D%27M248%2099V129%27/%3E%3Crect%20fill%3D%27%23e5202e%27%20x%3D%27244%27%20y%3D%27107%27%20width%3D%278%27%20height%3D%2710%27/%3E%3Cpath%20stroke%3D%27%23e5202e%27%20stroke-width%3D%271%27%20d%3D%27M264%20111V139%27/%3E%3Crect%20fill%3D%27%23e5202e%27%20x%3D%27260%27%20y%3D%27117%27%20width%3D%278%27%20height%3D%2717%27/%3E%3Cpath%20stroke%3D%27%23e5202e%27%20stroke-width%3D%271%27%20d%3D%27M280%20121V159%27/%3E%3Crect%20fill%3D%27%23e5202e%27%20x%3D%27276%27%20y%3D%27134%27%20width%3D%278%27%20height%3D%2711%27/%3E%3Cpath%20stroke%3D%27%232fc97e%27%20stroke-width%3D%271%27%20d%3D%27M296%20122V150%27/%3E%3Crect%20fill%3D%27%232fc97e%27%20x%3D%27292%27%20y%3D%27131%27%20width%3D%278%27%20height%3D%2714%27/%3E%3Cpath%20stroke%3D%27%23e5202e%27%20stroke-width%3D%271%27%20d%3D%27M312%20116V145%27/%3E%3Crect%20fill%3D%27%23e5202e%27%20x%3D%27308%27%20y%3D%27131%27%20width%3D%278%27%20height%3D%279%27/%3E%3Cpath%20stroke%3D%27%23e5202e%27%20stroke-width%3D%271%27%20d%3D%27M328%20136V163%27/%3E%3Crect%20fill%3D%27%23e5202e%27%20x%3D%27324%27%20y%3D%27140%27%20width%3D%278%27%20height%3D%2710%27/%3E%3Cpath%20stroke%3D%27%232fc97e%27%20stroke-width%3D%271%27%20d%3D%27M344%20126V164%27/%3E%3Crect%20fill%3D%27%232fc97e%27%20x%3D%27340%27%20y%3D%27137%27%20width%3D%278%27%20height%3D%2713%27/%3E%3Cpath%20stroke%3D%27%23e5202e%27%20stroke-width%3D%271%27%20d%3D%27M360%20127V161%27/%3E%3Crect%20fill%3D%27%23e5202e%27%20x%3D%27356%27%20y%3D%27137%27%20width%3D%278%27%20height%3D%278%27/%3E%3Cpath%20stroke%3D%27%232fc97e%27%20stroke-width%3D%271%27%20d%3D%27M376%20128V158%27/%3E%3Crect%20fill%3D%27%232fc97e%27%20x%3D%27372%27%20y%3D%27139%27%20width%3D%278%27%20height%3D%276%27/%3E%3Cpath%20stroke%3D%27%23e5202e%27%20stroke-width%3D%271%27%20d%3D%27M392%20130V151%27/%3E%3Crect%20fill%3D%27%23e5202e%27%20x%3D%27388%27%20y%3D%27139%27%20width%3D%278%27%20height%3D%274%27/%3E%3Cpath%20stroke%3D%27%232fc97e%27%20stroke-width%3D%271%27%20d%3D%27M408%20115V148%27/%3E%3Crect%20fill%3D%27%232fc97e%27%20x%3D%27404%27%20y%3D%27131%27%20width%3D%278%27%20height%3D%2711%27/%3E%3Cpath%20stroke%3D%27%23e5202e%27%20stroke-width%3D%271%27%20d%3D%27M424%20115V156%27/%3E%3Crect%20fill%3D%27%23e5202e%27%20x%3D%27420%27%20y%3D%27131%27%20width%3D%278%27%20height%3D%2718%27/%3E%3Cpath%20stroke%3D%27%232fc97e%27%20stroke-width%3D%271%27%20d%3D%27M440%20115V157%27/%3E%3Crect%20fill%3D%27%232fc97e%27%20x%3D%27436%27%20y%3D%27128%27%20width%3D%278%27%20height%3D%2721%27/%3E%3Cpath%20stroke%3D%27%23e5202e%27%20stroke-width%3D%271%27%20d%3D%27M456%20117V153%27/%3E%3Crect%20fill%3D%27%23e5202e%27%20x%3D%27452%27%20y%3D%27128%27%20width%3D%278%27%20height%3D%277%27/%3E%3Cpath%20stroke%3D%27%232fc97e%27%20stroke-width%3D%271%27%20d%3D%27M472%20115V146%27/%3E%3Crect%20fill%3D%27%232fc97e%27%20x%3D%27468%27%20y%3D%27130%27%20width%3D%278%27%20height%3D%275%27/%3E%3Cpath%20stroke%3D%27%232fc97e%27%20stroke-width%3D%271%27%20d%3D%27M488%20109V135%27/%3E%3Crect%20fill%3D%27%232fc97e%27%20x%3D%27484%27%20y%3D%27122%27%20width%3D%278%27%20height%3D%278%27/%3E%3Cpath%20stroke%3D%27%232fc97e%27%20stroke-width%3D%271%27%20d%3D%27M504%2091V132%27/%3E%3Crect%20fill%3D%27%232fc97e%27%20x%3D%27500%27%20y%3D%27103%27%20width%3D%278%27%20height%3D%2719%27/%3E%3Cpath%20stroke%3D%27%232fc97e%27%20stroke-width%3D%271%27%20d%3D%27M520%2071V112%27/%3E%3Crect%20fill%3D%27%232fc97e%27%20x%3D%27516%27%20y%3D%2787%27%20width%3D%278%27%20height%3D%2716%27/%3E%3Cpath%20stroke%3D%27%232fc97e%27%20stroke-width%3D%271%27%20d%3D%27M536%2052V98%27/%3E%3Crect%20fill%3D%27%232fc97e%27%20x%3D%27532%27%20y%3D%2770%27%20width%3D%278%27%20height%3D%2717%27/%3E%3Cpath%20stroke%3D%27%23e5202e%27%20stroke-width%3D%271%27%20d%3D%27M552%2066V88%27/%3E%3Crect%20fill%3D%27%23e5202e%27%20x%3D%27548%27%20y%3D%2770%27%20width%3D%278%27%20height%3D%274%27/%3E%3Cpath%20stroke%3D%27%232fc97e%27%20stroke-width%3D%271%27%20d%3D%27M568%2034V82%27/%3E%3Crect%20fill%3D%27%232fc97e%27%20x%3D%27564%27%20y%3D%2750%27%20width%3D%278%27%20height%3D%2720%27/%3E%3Cpath%20stroke%3D%27%23e5202e%27%20stroke-width%3D%271%27%20d%3D%27M584%2034V78%27/%3E%3Crect%20fill%3D%27%23e5202e%27%20x%3D%27580%27%20y%3D%2750%27%20width%3D%278%27%20height%3D%2710%27/%3E%3Cpath%20stroke%3D%27%232fc97e%27%20stroke-width%3D%271%27%20d%3D%27M600%2045V75%27/%3E%3Crect%20fill%3D%27%232fc97e%27%20x%3D%27596%27%20y%3D%2754%27%20width%3D%278%27%20height%3D%276%27/%3E%3Cpath%20stroke%3D%27%232fc97e%27%20stroke-width%3D%271%27%20d%3D%27M616%2037V65%27/%3E%3Crect%20fill%3D%27%232fc97e%27%20x%3D%27612%27%20y%3D%2750%27%20width%3D%278%27%20height%3D%274%27/%3E%3Cpath%20stroke%3D%27%23e5202e%27%20stroke-width%3D%271%27%20d%3D%27M632%2034V72%27/%3E%3Crect%20fill%3D%27%23e5202e%27%20x%3D%27628%27%20y%3D%2750%27%20width%3D%278%27%20height%3D%2711%27/%3E%3C/svg%3E") left bottom/640px 240px repeat-x,radial-gradient(700px 520px at 100% -8%,rgba(229,32,46,.24),transparent 66%),radial-gradient(600px 520px at -12% 100%,rgba(229,32,46,.16),transparent 66%),linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px) 0 0/100% 34px,linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px) 0 0/34px 100%}
+h1{font-size:1.25rem;font-weight:800;letter-spacing:-.02em;margin:0;flex:1;min-width:0}h2{font-size:.95rem;font-weight:800;margin:0 0 8px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 12px;cursor:pointer}
+button.on,button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:800}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+a{color:var(--down)}
+aside{position:fixed;inset:0 auto 0 0;width:232px;z-index:10;display:flex;flex-direction:column;gap:14px;padding:18px 12px;background:#0d0d11;border-right:1px solid var(--line);overflow-y:auto;transform:translateX(-100%);visibility:hidden;transition:transform .2s,visibility .2s}
+body.open aside{transform:none;visibility:visible}
+#shade{display:none;position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.65);border:0;border-radius:0}
+body.open #shade{display:block}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;padding:0 4px}
+.mark{width:30px;height:30px;border-radius:9px;background:var(--acc);display:grid;place-items:center;flex:none}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#nav{display:flex;flex-direction:column;gap:2px}
+#nav button{display:flex;align-items:center;gap:10px;background:none;border:0;text-align:left;color:var(--mute);font-weight:600;padding:10px}
+#nav button.on{background:rgba(229,32,46,.16);color:var(--ink);box-shadow:inset 3px 0 0 var(--acc)}
+#page{padding:12px 12px 36px}
+header{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+#menu{display:flex;align-items:center;gap:6px;font-weight:800}
+.status{font-size:.75rem;color:var(--mute);margin:0 0 10px}
+.seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:11px;background:var(--card);flex:none}
+.seg button{border:0;background:none;padding:5px 9px;border-radius:8px;color:var(--mute);font-weight:800;font-size:.78rem;white-space:nowrap}
+.seg button.on{background:var(--acc);color:#fff}
+.card,.kpi{background:linear-gradient(180deg,rgba(32,32,39,.92),rgba(17,17,21,.92));border:1px solid var(--line);border-radius:14px;min-width:0}
+.card{padding:14px;margin-bottom:12px}
+.hello{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.hi{font-size:1.1rem;font-weight:800}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.kpi{padding:12px 14px}.kpi:first-child{grid-column:1/-1;border-left:3px solid var(--acc)}.kpi:first-child .v{font-size:2rem}
+.k{color:var(--mute);font-size:.78rem}.v{font-size:1.35rem;font-weight:800;letter-spacing:-.02em}.hint{color:var(--mute);font-size:.7rem}
+.up{color:var(--up)}.down{color:var(--down)}
+.board{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:12px;align-items:start}.board>*{margin:0;min-width:0}
+.sidecol{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sidecol>*{margin:0}.books{grid-column:1/-1}
+.book{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 0;text-align:left}
+.book i{width:9px;height:9px;border-radius:50%;flex:none}.book span{flex:1;min-width:0;overflow-wrap:anywhere}
+.link{background:none;border:0;color:var(--down);font-weight:800;padding:10px 0 0}
+.tabs{width:100%;margin-bottom:6px}.tabs button{flex:1}
+.pill{display:inline-block;min-width:84px;text-align:center;padding:4px 8px;border-radius:8px;border:1px solid var(--line);font-weight:800;font-size:.8rem}
+.pill.win{background:rgba(47,201,126,.16);border-color:rgba(47,201,126,.55);color:var(--up)}
+.pill.loss{background:rgba(229,32,46,.18);border-color:rgba(229,32,46,.6);color:var(--down)}
+.month{margin:0;flex:1}.month::first-letter{text-transform:uppercase}
+.sum{display:flex;flex-wrap:wrap;gap:4px 14px;border:1px solid var(--line);border-radius:9px;padding:7px 10px;margin-bottom:10px;font-size:.78rem;color:var(--mute)}.sum b{color:var(--ink)}.sum b.up{color:var(--up)}.sum b.down{color:var(--down)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .h{text-align:center;color:var(--mute);font-size:.62rem;font-weight:800;text-transform:uppercase}
+.cal .d{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;min-height:52px;padding:4px 5px;background:rgba(255,255,255,.02);font-size:.72rem}
+.cal .d b{align-self:center;font-size:.7rem;white-space:nowrap}
+.cal .d.out{opacity:.32}
+.cal .d.win{background:rgba(47,201,126,.2);border-color:rgba(47,201,126,.6)}.cal .d.win b{color:var(--up)}
+.cal .d.loss{background:rgba(229,32,46,.24);border-color:rgba(229,32,46,.65)}.cal .d.loss b{color:var(--down)}
+.cal .d.today{border-color:var(--ink)}.cal .d.sel{outline:2px solid var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}.grid .card{margin:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}
+.donut{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;flex:none}
+.donut span{width:82px;height:82px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:800;font-size:1.15rem}
+.bar{display:grid;grid-template-columns:64px 1fr 100px;gap:8px;align-items:center;margin:7px 0;font-size:.82rem}
+.bar i{display:block;height:12px;border-radius:6px;background:currentColor}.bar b{text-align:right}
+.card svg{width:100%;height:180px;display:block}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.85rem}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mute);font-weight:600;font-size:.75rem}
+td button{padding:3px 8px;font-size:.78rem}td.r,th.r{text-align:right}
+.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+label{display:flex;flex-direction:column;gap:3px;font-size:.78rem;color:var(--mute);min-width:0}
+label input,label select,label textarea{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px;font-size:16px}
+.full{grid-column:1/-1}
+.note{color:var(--mute);font-size:.82rem;margin:8px 0 10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.hero{border-left:3px solid var(--acc)}.big{font-size:2.2rem;font-weight:800;letter-spacing:-.03em}
+.day{font-weight:800;margin:14px 0 4px}.day::first-letter{text-transform:uppercase}.day:first-child{margin-top:0}
+.ev{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.ev>span:first-of-type{flex:1;min-width:0}
+.imp{color:var(--acc);letter-spacing:2px;font-size:.7rem}
+.tag{border-radius:6px;padding:2px 8px;font-size:.72rem;font-weight:800;border:1px solid var(--line)}.tag.win{background:#14633f;color:#fff;border:0}.tag.loss{background:#a80f18;color:#fff;border:0}
+@media(min-width:900px){
+aside{transform:none;visibility:visible}#page{margin-left:232px;padding:20px 24px 40px}#menu{display:none}body.open #shade{display:none}
+.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi:first-child{grid-column:auto}.kpi:first-child .v{font-size:1.35rem}}
+@media(min-width:1150px){
+.kpis{grid-template-columns:repeat(5,minmax(0,1fr))}
+.board{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.sidecol{grid-column:1/-1;grid-template-columns:1fr 1fr 2fr}.books{grid-column:auto}}
+@media(min-width:1300px){
+.board{grid-template-columns:minmax(0,1.45fr) minmax(0,1.1fr) minmax(0,.8fr)}.sidecol{grid-column:auto;grid-template-columns:1fr}.books{grid-column:auto}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:899px){#page{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(36px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}}
+aside{padding-top:max(18px,env(safe-area-inset-top));padding-bottom:max(18px,env(safe-area-inset-bottom))}
+input[type=file]{font-size:14px}
+</style>
+</head>
+<body>
+<aside id="side">
+<div class="brand"><span class="mark" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" style="stroke:#fff"><path d="M7 3v4M7 17v4M4.5 7h5v10h-5zM17 2v3M17 14v5M14.5 5h5v9h-5z"/></svg></span>Diário de trading</div>
+<button class="primary" data-v="nova">+ Nova operação</button>
+<nav id="nav" aria-label="Menu"></nav>
+</aside>
+<button id="shade" aria-label="Fechar menu"></button>
+<div id="page">
+<header><button id="menu" aria-expanded="false" aria-controls="side"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menu</button><h1 id="title">Painel</h1><div id="curs" class="seg" role="group" aria-label="Moeda"></div></header>
+<p class="status" id="status">A carregar as suas operações…</p>
+<main id="main"></main>
+</div>
+<script>
+const VIEWS={painel:'Painel',cal:'Calendário',ops:'Operações',lote:'Calculadora de lote',agenda:'Calendário económico',stats:'Análise',playbook:'Playbook',notas:'Notas',copia:'Cópia de segurança',nova:'Nova operação'};
+const ICONS={copia:'M12 3v12M7 10l5 5 5-5M4 20h16',lote:'M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01',painel:'M3 3h8v10H3zM13 3h8v6h-8zM13 11h8v10h-8zM3 15h8v6H3z',cal:'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',ops:'M6 3h9l4 4v14H6zM9 11h7M9 15h7',agenda:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',stats:'M3 12h4l3-8 4 16 3-8h4',playbook:'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11',notas:'M4 20h4L20 8l-4-4L4 16zM14 6l4 4'};
+const PERIODS={mes:'Mês','3m':'3 meses',ano:'Ano',tudo:'Tudo'},DOTS=['#e5202e','#2fc97e','#f5a524','#6ea8ff'];
+let period='tudo',tradeTab='recent',selDay=null;
+const nf=(n,d=2)=>n.toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const short=v=>(v>0?'+':v<0?'−':'')+(Math.abs(v)>=1000?nf(Math.abs(v)/1000,1)+'k':Math.round(Math.abs(v)));
+const fdate=(x,o={day:'numeric',month:'short',year:'numeric'})=>new Date(x+'T12:00').toLocaleDateString('pt-PT',o);
+function since(){const n=new Date();return period==='mes'?iso(new Date(n.getFullYear(),n.getMonth(),1)):period==='3m'?iso(new Date(n.getFullYear(),n.getMonth()-2,1)):period==='ano'?n.getFullYear()+'-01-01':''}
+const pdone=()=>done().filter(t=>cdate(t)>=since());
+const periodBar=()=>`<div class="seg" role="group" aria-label="Período">${Object.entries(PERIODS).map(([k,v])=>`<button data-p="${k}" class="${period===k?'on':''}">${v}</button>`).join('')}</div>`;
+const kpi=(k,v,h,c='')=>`<div class="kpi"><div class="k">${k}</div><div class="v ${c}">${v}</div><div class="hint">${h}</div></div>`;
+const demo=()=>loaded&&!trades.length;
+const SYM={EUR:'€',USD:'$'};
+let view='painel',cur='EUR',trades=[],editId=null,draft={},month=new Date(),col=null,loaded=false,askDel=null,msg='';
+// datas oficiais recolhidas a 24/12/2026; horas de Lisboa
+const EVENTS=`2027-01-05|15:00|EUA|Vagas de emprego (JOLTS)|2
+2027-01-06|10:00|Europa|Inflação zona euro (estimativa rápida)|3
+2027-01-07|10:00|Europa|Desemprego zona euro|2
+2027-01-08|10:00|Europa|Vendas a retalho zona euro|1
+2027-01-08|13:30|EUA|Emprego (Nonfarm Payrolls)|3
+2027-01-13|13:30|EUA|Inflação (CPI)|3
+2027-01-14|13:30|EUA|Preços no produtor (PPI)|2
+2027-01-27|19:00|EUA|Decisão de juros da Fed|3
+2027-01-29|10:00|Europa|PIB zona euro (preliminar)|3
+2027-02-02|10:00|Europa|Inflação zona euro (estimativa rápida)|3
+2027-02-04|13:15|Europa|Decisão de juros do BCE|3
+2027-02-05|13:30|EUA|Emprego (Nonfarm Payrolls)|3
+2027-02-11|13:30|EUA|Inflação (CPI)|3
+2027-02-15|10:00|Europa|PIB zona euro (estimativa rápida)|2
+2027-03-02|10:00|Europa|Inflação zona euro (estimativa rápida)|3
+2027-03-05|13:30|EUA|Emprego (Nonfarm Payrolls)|3
+2027-03-17|18:00|EUA|Decisão de juros da Fed|3
+2027-03-18|13:15|Europa|Decisão de juros do BCE|3
+2027-04-28|19:00|EUA|Decisão de juros da Fed|3
+2027-04-29|13:15|Europa|Decisão de juros do BCE|3
+2027-04-02|13:30|EUA|Emprego (Nonfarm Payrolls)|3
+2027-05-07|13:30|EUA|Emprego (Nonfarm Payrolls)|3
+2027-06-04|13:30|EUA|Emprego (Nonfarm Payrolls)|3
+2027-07-02|13:30|EUA|Emprego (Nonfarm Payrolls)|3
+2027-08-06|13:30|EUA|Emprego (Nonfarm Payrolls)|3
+2027-09-03|13:30|EUA|Emprego (Nonfarm Payrolls)|3
+2027-10-08|13:30|EUA|Emprego (Nonfarm Payrolls)|3
+2027-12-03|13:30|EUA|Emprego (Nonfarm Payrolls)|3
+2027-11-05|12:30|EUA|Emprego (Nonfarm Payrolls)|3
+2027-03-10|13:30|EUA|Inflação (CPI)|3
+2027-04-13|13:30|EUA|Inflação (CPI)|3
+2027-05-12|13:30|EUA|Inflação (CPI)|3
+2027-06-10|13:30|EUA|Inflação (CPI)|3
+2027-07-14|13:30|EUA|Inflação (CPI)|3
+2027-08-11|13:30|EUA|Inflação (CPI)|3
+2027-09-14|13:30|EUA|Inflação (CPI)|3
+2027-10-14|13:30|EUA|Inflação (CPI)|3
+2027-11-10|13:30|EUA|Inflação (CPI)|3
+2027-12-10|13:30|EUA|Inflação (CPI)|3
+2027-06-09|19:00|EUA|Decisão de juros da Fed|3
+2027-07-28|19:00|EUA|Decisão de juros da Fed|3
+2027-09-15|19:00|EUA|Decisão de juros da Fed|3
+2027-11-17|19:00|EUA|Decisão de juros da Fed|3
+2027-06-10|13:15|Europa|Decisão de juros do BCE|3
+2027-07-22|13:15|Europa|Decisão de juros do BCE|3
+2027-09-09|13:15|Europa|Decisão de juros do BCE|3
+2027-10-28|13:15|Europa|Decisão de juros do BCE|3
+2027-12-16|13:15|Europa|Decisão de juros do BCE|3
+2027-03-05|10:00|Europa|PIB zona euro (dados completos)|2
+2027-04-01|10:00|Europa|Inflação zona euro (estimativa rápida)|3
+2027-04-30|10:00|Europa|PIB zona euro (preliminar)|3
+2027-01-15|13:30|EUA|Vendas a retalho|3
+2027-02-17|13:30|EUA|Vendas a retalho|3
+2027-03-16|12:30|EUA|Vendas a retalho|3
+2027-04-16|13:30|EUA|Vendas a retalho|3
+2027-05-14|13:30|EUA|Vendas a retalho|3
+2027-06-16|13:30|EUA|Vendas a retalho|3
+2027-07-16|13:30|EUA|Vendas a retalho|3
+2027-08-16|13:30|EUA|Vendas a retalho|3
+2027-09-16|13:30|EUA|Vendas a retalho|3
+2027-10-15|13:30|EUA|Vendas a retalho|3
+2027-11-16|13:30|EUA|Vendas a retalho|3
+2027-12-15|13:30|EUA|Vendas a retalho|3
+2027-01-28|13:30|EUA|Inflação PCE e rendimento pessoal|3
+2027-02-25|13:30|EUA|Inflação PCE e rendimento pessoal|3
+2027-03-31|13:30|EUA|Inflação PCE e rendimento pessoal|3
+2027-04-29|13:30|EUA|Inflação PCE e rendimento pessoal|3
+2027-05-27|13:30|EUA|Inflação PCE e rendimento pessoal|3
+2027-06-25|13:30|EUA|Inflação PCE e rendimento pessoal|3
+2027-07-29|13:30|EUA|Inflação PCE e rendimento pessoal|3
+2027-08-25|13:30|EUA|Inflação PCE e rendimento pessoal|3
+2027-09-30|13:30|EUA|Inflação PCE e rendimento pessoal|3
+2027-10-28|13:30|EUA|Inflação PCE e rendimento pessoal|3
+2027-12-22|13:30|EUA|Inflação PCE e rendimento pessoal|3
+2027-01-28|13:30|EUA|PIB (1.ª estimativa)|3
+2027-04-29|13:30|EUA|PIB (1.ª estimativa)|3
+2027-07-29|13:30|EUA|PIB (1.ª estimativa)|3
+2027-10-28|13:30|EUA|PIB (1.ª estimativa)|3
+2027-01-05|15:00|EUA|ISM indústria|3
+2027-02-01|15:00|EUA|ISM indústria|3
+2027-03-01|15:00|EUA|ISM indústria|3
+2027-04-01|15:00|EUA|ISM indústria|3
+2027-05-03|15:00|EUA|ISM indústria|3
+2027-01-07|15:00|EUA|ISM serviços|3
+2027-02-03|15:00|EUA|ISM serviços|3
+2027-03-03|15:00|EUA|ISM serviços|3
+2027-04-05|15:00|EUA|ISM serviços|3
+2027-05-05|15:00|EUA|ISM serviços|3
+2027-06-01|15:00|EUA|ISM indústria (data estimada)|3
+2027-07-01|15:00|EUA|ISM indústria (data estimada)|3
+2027-08-02|15:00|EUA|ISM indústria (data estimada)|3
+2027-09-01|15:00|EUA|ISM indústria (data estimada)|3
+2027-10-01|15:00|EUA|ISM indústria (data estimada)|3
+2027-11-01|14:00|EUA|ISM indústria (data estimada)|3
+2027-12-01|15:00|EUA|ISM indústria (data estimada)|3
+2027-06-03|15:00|EUA|ISM serviços (data estimada)|3
+2027-07-06|15:00|EUA|ISM serviços (data estimada)|3
+2027-08-04|15:00|EUA|ISM serviços (data estimada)|3
+2027-09-03|15:00|EUA|ISM serviços (data estimada)|3
+2027-10-05|15:00|EUA|ISM serviços (data estimada)|3
+2027-11-03|14:00|EUA|ISM serviços (data estimada)|3
+2027-12-03|15:00|EUA|ISM serviços (data estimada)|3
+2027-02-17|19:00|EUA|Atas da Fed (data estimada)|2
+2027-04-07|19:00|EUA|Atas da Fed (data estimada)|2
+2027-05-19|19:00|EUA|Atas da Fed (data estimada)|2
+2027-06-30|19:00|EUA|Atas da Fed (data estimada)|2
+2027-08-18|19:00|EUA|Atas da Fed (data estimada)|2
+2027-10-06|19:00|EUA|Atas da Fed (data estimada)|2
+2027-12-08|19:00|EUA|Atas da Fed (data estimada)|2
+2027-02-04|12:00|Reino Unido|Decisão de juros do Banco de Inglaterra|3
+2027-03-18|12:00|Reino Unido|Decisão de juros do Banco de Inglaterra|3
+2027-04-29|12:00|Reino Unido|Decisão de juros do Banco de Inglaterra|3
+2027-06-17|12:00|Reino Unido|Decisão de juros do Banco de Inglaterra|3
+2027-07-29|12:00|Reino Unido|Decisão de juros do Banco de Inglaterra|3
+2027-09-16|12:00|Reino Unido|Decisão de juros do Banco de Inglaterra|3
+2027-11-04|12:00|Reino Unido|Decisão de juros do Banco de Inglaterra|3
+2027-12-16|12:00|Reino Unido|Decisão de juros do Banco de Inglaterra|3`.split('\n').map(l=>{const[date,time,market,name,imp]=l.split('|');return{date,time,market,name,imp:+imp}});
+let mineEv=[],evCol=null,evDraft={date:'',time:'',market:'Europa',name:'',imp:'3'},region='Todos',evMonth='',onlyHigh=false,evMsg='';
+function agenda(){const today=iso(new Date());
+ const l=EVENTS.concat(mineEv).filter(e=>e.date>=today&&(!evMonth||e.date.startsWith(evMonth))&&(region==='Todos'||e.market===region)&&(!onlyHigh||e.imp===3)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ let last='';const rows=l.map(e=>{const head=e.date!==last?`<div class="day">${new Date(e.date+'T12:00').toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div>`:'';last=e.date;
+  return head+`<div class="ev"><b>${esc(e.time||'—')}</b><span>${esc(e.name)}<span class="k"> · ${esc(e.market)}</span></span><span class="imp" aria-label="Impacto ${e.imp} de 3">${'●'.repeat(e.imp)}${'○'.repeat(3-e.imp)}</span>${e.id?`<button data-evdel="${esc(e.id)}">Apagar</button>`:''}</div>`}).join('');
+ return todayCard()+`<div class="row">${['Todos','Europa','EUA','Reino Unido'].map(r=>`<button data-r="${r}" class="${region===r?'on':''}">${r}</button>`).join('')}<button data-high="1" class="${onlyHigh?'on':''}">Só alto impacto</button><select id="m_sel" aria-label="Mês" style="background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 12px"><option value="">Todos os meses</option>${Array.from({length:13},(_,i)=>new Date(2026,11+i,1)).map(d=>{const v=iso(d).slice(0,7);return`<option value="${v}" ${evMonth===v?'selected':''}>${d.toLocaleDateString('pt-PT',{month:'long',year:'numeric'})}</option>`}).join('')}</select></div><div class="card">${rows||'<p class="note">Não há eventos futuros com estes filtros. Acrescente um abaixo.</p>'}<p class="note" style="margin-top:10px">Lista fixa, recolhida a 24/12/2026 (Fed, BCE, BLS, BEA, Census, ISM, Banco de Inglaterra, Eurostat). Os dados do Eurostat vão só até abril de 2027. Não estão incluídos PMI flash nem os pedidos de subsídio de desemprego (saem à quinta-feira). Não atualiza sozinha e não mostra valores previstos. Horas de Lisboa. O impacto é uma classificação indicativa.</p><a href="https://www.investing.com/economic-calendar/">Ver calendário em direto no Investing.com</a></div><div class="card"><h2>Acrescentar evento</h2><form id="evform" class="form"><label class="full">Evento<input id="e_name" value="${esc(evDraft.name)}" required></label><label>Data<input id="e_date" type="date" value="${esc(evDraft.date)}" required></label><label>Hora<input id="e_time" type="time" value="${esc(evDraft.time)}"></label><label>Mercado<select id="e_market">${['Europa','EUA','Reino Unido'].map(o=>`<option ${evDraft.market===o?'selected':''}>${o}</option>`).join('')}</select></label><label>Impacto<select id="e_imp">${[['3','Alto'],['2','Médio'],['1','Baixo']].map(([v,t])=>`<option value="${v}" ${evDraft.imp===v?'selected':''}>${t}</option>`).join('')}</select></label><p class="note full">${esc(evMsg)}</p><button class="primary full" ${loaded?'':'disabled'}>Guardar evento</button></form></div>`}
+let news=null;
+function todayCard(){const now=new Date(),today=iso(now),all=EVENTS.concat(mineEv).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ const td=all.filter(e=>e.date===today),nx=all.find(e=>e.date>today),days=nx?Math.round((new Date(nx.date+'T12:00')-new Date(today+'T12:00'))/864e5):0;
+ return`<div class="card hero"><div class="k">Hoje</div><div class="day">${now.toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div><div>${td.length?td.map(e=>esc(e.time+' '+e.name)).join('<br>'):'Sem eventos na lista para hoje.'}</div>${nx?`<div class="k" style="margin-top:8px">A seguir, ${days===1?'amanhã':'daqui a '+days+' dias'}: ${esc(nx.name)}${nx.time?' às '+esc(nx.time):''}</div>`:''}</div>`}
+function newsCard(){if(!news)return'<div class="card"><h2>Notícias</h2><p class="note">Sem notícias carregadas. Peça ao Claude para atualizar.</p></div>';
+ return`<div class="card"><h2>Notícias</h2><p class="note">Atualizado a ${esc(news.updated)}. Só muda quando pedir ao Claude.</p>${(news.items||[]).map(n=>`<div class="ev"><span><span class="k">${esc(n.market)} · ${esc(n.source)}</span><br>${esc(n.text)}${/^https:\/\//.test(n.url)?` <a href="${esc(n.url)}">Ler</a>`:''}</span></div>`).join('')}</div>`}
+let extra=[],exCol=null,bk={name:'',rules:''},nt={date:'',text:''};
+const capital=()=>+(extra.find(x=>x.id==='capital-'+cur)?.value||0);
+function saveLocalEx(){try{localStorage.setItem('extra',JSON.stringify(extra))}catch(e){}}
+async function putEx(id,d){if(exCol)await exCol.doc(id).set(d);extra=extra.filter(x=>x.id!==id).concat({...d,id});if(!exCol)saveLocalEx()}
+async function delEx(id){if(exCol)await exCol.doc(id).delete();extra=extra.filter(x=>x.id!==id);if(!exCol)saveLocalEx()}
+const area=(id,label,v)=>`<label class="full">${label}<textarea id="${id}" rows="4" required>${esc(v)}</textarea></label>`;
+const del=x=>`<button data-exdel="${esc(x.id)}">${askDel===x.id?'Confirmar apagar':'Apagar'}</button>`;
+function playbook(){const books=extra.filter(x=>x.type==='book');
+ return books.map(b=>{const st=calc(done().filter(t=>(t.strategy||'').toLowerCase()===b.name.toLowerCase()));return`<div class="card"><h2>${esc(b.name)}</h2><p style="white-space:pre-wrap">${esc(b.rules)}</p><p class="note">${st.n} operações em ${cur} · acerto ${st.win.toFixed(0)}% · <span class="${cls(st.total)}">${money(st.total)}</span></p>${del(b)}</div>`}).join('')+`<div class="card"><h2>Nova estratégia</h2><form id="bkform" class="form"><label class="full">Nome (igual ao campo Estratégia das operações)<input id="b_name" value="${esc(bk.name)}" required></label>${area('b_rules','Regras de entrada, saída e risco',bk.rules)}<button class="primary full" ${loaded?'':'disabled'}>Guardar estratégia</button></form></div>`}
+function notas(){const l=extra.filter(x=>x.type==='note').sort((a,b)=>b.date.localeCompare(a.date));
+ return`<div class="card"><h2>Nova nota</h2><form id="ntform" class="form"><label class="full">Data<input id="n_date" type="date" value="${esc(nt.date||iso(new Date()))}" required></label>${area('n_text','O que correu bem ou mal, emoções, plano',nt.text)}<button class="primary full" ${loaded?'':'disabled'}>Guardar nota</button></form></div>`+l.map(x=>`<div class="card"><div class="k">${esc(x.date)}</div><p style="white-space:pre-wrap">${esc(x.text)}</p>${del(x)}</div>`).join('')}
+function saveLocalEv(){try{localStorage.setItem('events',JSON.stringify(mineEv))}catch(e){evMsg='Este navegador não está a guardar os eventos.'}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const money=(n,c=cur)=>(n<0?'−':'')+Math.abs(n).toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+SYM[c];
+const cls=n=>n>0?'up':n<0?'down':'';
+const hasMan=t=>t.manual!==''&&t.manual!=null;
+const closed=t=>(t.exit!==''&&t.exit!=null)||hasMan(t);
+const pnl=t=>hasMan(t)?+t.manual:(t.exit-t.entry)*t.qty*t.mult*(t.side==='Venda'?-1:1)-t.fees;
+const cdate=t=>t.dateOut||t.date;
+function examples(){const wd=k=>{const x=new Date();while(k>0){x.setDate(x.getDate()-1);if(x.getDay()%6)k--}return iso(x)};
+ return [['EURUSD','Europa','Compra',1.0642,1.0688,1,420,1,'Tendência'],['GER40','Europa','Compra',26120,26245,1,310,2,'Rutura'],['GBPUSD','Europa','Venda',1.271,1.2742,1,-230,3,'Reversão'],['XAUUSD','Europa','Compra',3310,3332,.2,405,5,'Tendência'],['NAS100','Europa','Venda',27650,27540,.5,265,6,'Rutura'],['EURUSD','Europa','Venda',1.0795,1.0821,.5,-130,7,'Reversão'],['US30','Europa','Compra',49600,49810,.2,190,9,'Tendência'],['XAUUSD','Europa','Venda',3345,3358,.2,-240,11,'Rutura'],['GER40','Europa','Compra',25880,26010,1,360,13,'Rutura'],['EURUSD','Europa','Compra',1.069,1.0715,1,225,15,'Tendência'],['GBPUSD','Europa','Compra',1.2655,'',.5,'',1,'Tendência'],['AAPL','EUA','Compra',210,218,10,'',4,'Tendência'],['TSLA','EUA','Venda',320,329,4,'',2,'Reversão'],['NVDA','EUA','Compra',182,191,15,'',8,'Rutura']]
+ .map((a,i)=>({id:'ex'+i,symbol:a[0],market:a[1],side:a[2],entry:a[3],exit:a[4],qty:a[5],mult:1,fees:2,manual:a[6],date:wd(a[7]),dateOut:a[4]===''?'':wd(a[7]),strategy:a[8],notes:'',stop:0,example:true}));}
+const all=()=>trades.length||!loaded?trades:examples();
+const mine=()=>all().filter(t=>(t.market==='EUA'?'USD':'EUR')===cur);
+const done=()=>mine().filter(closed).sort((a,b)=>cdate(a).localeCompare(cdate(b)));
+function calc(l){const r=l.map(pnl),w=r.filter(x=>x>0),p=r.filter(x=>x<0),s=a=>a.reduce((x,y)=>x+y,0);let eq=0,peak=0,dd=0;const curve=[0];
+ r.forEach(x=>{eq+=x;peak=Math.max(peak,eq);dd=Math.max(dd,peak-eq);curve.push(eq)});
+ let ws=0,ls=0,mw=0,ml=0;r.forEach(x=>{ws=x>0?ws+1:0;ls=x<0?ls+1:0;mw=Math.max(mw,ws);ml=Math.max(ml,ls)});
+ const days=l.map(t=>(new Date(cdate(t))-new Date(t.date))/864e5),R=l.filter(t=>t.stop>0&&!hasMan(t)&&t.stop!=t.entry).map(t=>pnl(t)/(Math.abs(t.entry-t.stop)*t.qty*t.mult));
+ return{wins:w.length,losses:p.length,even:r.length-w.length-p.length,gross:s(w),grossL:s(p),best:r.length?Math.max(...r):0,worst:r.length?Math.min(...r):0,mw,ml,fees:s(l.map(t=>t.fees)),days:days.length?s(days)/days.length:0,R:R.length?s(R)/R.length:null,nR:R.length,n:r.length,total:s(r),win:r.length?w.length/r.length*100:0,pf:p.length?s(w)/-s(p):null,dd,curve,avgW:w.length?s(w)/w.length:0,avgL:p.length?s(p)/p.length:0,exp:r.length?s(r)/r.length:0};}
+const tile=(k,v,c='')=>`<div class="card"><div class="k">${k}</div><div class="v ${c}">${v}</div></div>`;
+function chart(c){if(c.length<2)return'<p class="note">Sem operações fechadas nesta moeda.</p>';
+ const min=Math.min(...c),max=Math.max(...c),h=v=>170-(v-min)/((max-min)||1)*160,x=i=>i/(c.length-1)*600;
+ return`<svg viewBox="0 0 600 180" preserveAspectRatio="none" role="img" aria-label="Curva de capital"><line x1="0" x2="600" y1="${h(0)}" y2="${h(0)}" stroke="var(--line)"/><polygon fill="var(--acc)" opacity=".13" points="0,${h(min)} ${c.map((v,i)=>x(i)+','+h(v)).join(' ')} 600,${h(min)}"/><polyline fill="none" stroke="var(--acc)" stroke-width="2.5" vector-effect="non-scaling-stroke" points="${c.map((v,i)=>x(i)+','+h(v)).join(' ')}"/></svg><div class="k">Mínimo ${money(min)} · Máximo ${money(max)}</div>`;}
+function donut(s){const a=s.n?s.wins/s.n*360:0,b=s.n?a+s.losses/s.n*360:0;
+ return`<div class="card"><h2>Ganhos vs. perdas</h2><div class="row" style="gap:20px;margin:0"><div class="donut" style="background:conic-gradient(var(--up) 0 ${a}deg,var(--down) ${a}deg ${b}deg,var(--line) ${b}deg)"><span>${s.win.toFixed(0)}%</span></div><div><div class="up"><b>${s.wins}</b> ganhas · ${money(s.gross)}</div><div class="down"><b>${s.losses}</b> perdidas · ${money(s.grossL)}</div><div class="k">${s.even} sem ganho nem perda</div></div></div></div>`}
+function bars(title,entries){const max=Math.max(1,...entries.map(e=>Math.abs(e[1])));
+ return`<div class="card"><h2>${title}</h2>${entries.length?entries.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><span class="${cls(v)}"><i style="width:${Math.max(2,Math.abs(v)/max*100)}%"></i></span><b class="${cls(v)}">${money(v)}</b></div>`).join(''):'<p class="note">Sem dados.</p>'}</div>`}
+function monthly(){const g={};pdone().forEach(t=>{const k=cdate(t).slice(0,7);g[k]=(g[k]||0)+pnl(t)});
+ return bars('Resultado por mês',Object.entries(g).slice(-12).map(([k,v])=>[new Date(k+'-15').toLocaleDateString('pt-PT',{month:'short',year:'2-digit'}),v]))}
+function drawdown(c){let peak=0;const d=c.map(v=>(peak=Math.max(peak,v),v-peak));if(d.length<2)return'';const min=Math.min(...d,-1),pts=d.map((v,i)=>i/(d.length-1)*600+','+(5+v/min*90)).join(' ');
+ return`<div class="card"><h2>Drawdown</h2><svg viewBox="0 0 600 100" preserveAspectRatio="none" style="height:100px" role="img" aria-label="Drawdown"><polygon points="0,5 ${pts} 600,5" fill="var(--down)" opacity=".25"/><polyline points="${pts}" fill="none" stroke="var(--down)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>`}
+function table(l,actions){if(!l.length)return'<p class="note">Ainda não há operações em '+cur+'.</p>';
+ return`<div class="scroll"><table><tr><th>Fecho</th><th>Ativo</th><th>Tipo</th><th>Estado</th><th>Resultado</th>${actions?'<th>Entrada</th><th>Saída</th><th>Qtd.</th><th>Estratégia</th><th>Notas</th><th></th>':''}</tr>${l.map(t=>`<tr><td>${closed(t)?esc(cdate(t)):'Aberta'}</td><td><b>${esc(t.symbol)}</b></td><td>${esc(t.side)}</td><td>${!closed(t)?'<span class="tag">Aberta</span>':pnl(t)>0?'<span class="tag win">Ganha</span>':pnl(t)<0?'<span class="tag loss">Perdida</span>':'<span class="tag">Zero</span>'}</td><td class="${closed(t)?cls(pnl(t)):''}">${closed(t)?money(pnl(t)):'—'}</td>${actions?`<td>${esc(t.entry)}</td><td>${t.exit!==''?esc(t.exit):'—'}</td><td>${esc(t.qty)}</td><td>${esc(t.strategy)}</td><td>${esc(t.notes)}</td><td>${t.example?'Exemplo':`<button data-edit="${esc(t.id)}">Editar</button> <button data-del="${esc(t.id)}">${askDel===t.id?'Confirmar apagar':'Apagar'}</button>`}</td>`:''}</tr>`).join('')}</table></div>`;}
+function group(title,key){const g={};pdone().forEach(t=>(g[key(t)||'Sem indicação']??=[]).push(t));
+ return`<div class="card"><h2>${title}</h2><div class="scroll"><table><tr><th></th><th>Ops.</th><th>Acerto</th><th>Resultado</th></tr>${Object.entries(g).map(([k,l])=>{const s=calc(l);return`<tr><td>${esc(k)}</td><td>${s.n}</td><td>${s.win.toFixed(0)}%</td><td class="${cls(s.total)}">${money(s.total)}</td></tr>`}).join('')}</table></div></div>`;}
+function field(id,label,type,extra='',cl=''){return`<label class="${cl}">${label}<input id="f_${id}" type="${type}" value="${esc(draft[id])}" ${extra}></label>`}
+function select(id,label,opts){return`<label>${label}<select id="f_${id}">${opts.map(o=>{const[v,t]=Array.isArray(o)?o:[o,o];return`<option value="${v}" ${draft[id]===v?'selected':''}>${t}</option>`}).join('')}</select></label>`}
+function blank(){return{symbol:'',market:cur==='USD'?'EUA':'Europa',side:'Compra',date:iso(new Date()),dateOut:'',entry:'',exit:'',qty:'',mult:'1',fees:'0',stop:'',manual:'',strategy:'',notes:''}}
+// calculadora de lote
+const LOT={forex:{n:'Forex (EURUSD, GBPUSD…)',pip:.0001,c:100000,u:'pips',q:'USD',v:'Cada pip vale'},jpy:{n:'Forex com iene (USDJPY, EURJPY…)',pip:.01,c:100000,u:'pips',q:'JPY',v:'Cada pip vale'},gold:{n:'Ouro (XAUUSD)',pip:1,c:100,u:'dólares no preço',q:'USD',v:'Cada 1 $ no preço vale'},index:{n:'Índices (US30, NAS100, GER40)',pip:1,c:1,u:'pontos',q:'USD',v:'Cada ponto vale'},stock:{n:'Ações',pip:1,c:1,u:'diferença de preço por ação',q:'',v:''}};
+let lc={type:'forex',pct:'1',stop:'',quote:'USD',capital:{},contract:{},rate:{}};
+try{const x=JSON.parse(localStorage.getItem('lote'));if(x&&LOT[x.type])lc={...lc,...x,stop:'',rate:{}}}catch(e){}
+function saveLot(){try{const{type,pct,quote,capital,contract}=lc;localStorage.setItem('lote',JSON.stringify({type,pct,quote,capital,contract}))}catch(e){}}
+const num=v=>{let x=String(v??'').replace(/\s/g,'');if(x.includes(','))x=x.replace(/\./g,'').replace(',','.');return Number(x)};
+const lotQuote=()=>lc.quote||cur;
+const lotCapital=()=>lc.capital[cur]??(capital()||'');
+const lotContract=()=>lc.contract[lc.type]??LOT[lc.type].c;
+function lotResult(){const T=LOT[lc.type],q=lotQuote(),shares=lc.type==='stock',raw=String(lotCapital()).replace(/\s/g,''),cap=num(/^\d{1,3}(\.\d{3})+$/.test(raw)?raw.replace(/\./g,''):raw),pct=num(lc.pct),stop=num(lc.stop),size=shares?1:num(lotContract()),rate=q===cur?1:num(lc.rate[cur+q]);
+ if(!(cap>0&&pct>0&&stop>0&&size>0&&rate>0))return'<div class="k">Tamanho da posição</div><p class="note">Preencha os campos para ver o resultado.</p>';
+ const risk=cap*pct/100,per=stop*T.pip*size/rate,step=shares?1:.01,units=Math.floor(risk/per/step+1e-9)*step,real=units*per;
+ if(units<=0)return`<div class="k">Tamanho da posição</div><div class="v down">Abaixo do mínimo</div><p class="note">${shares?'Uma ação':'0,01 lotes'} já arrisca ${money(step*per)} (${nf(step*per/cap*100)}% da conta), mais do que os ${money(risk)} que definiu.</p>`;
+ return`<div class="k">Tamanho da posição</div><div class="big">${nf(units,shares?0:2)} ${shares?(units===1?'ação':'ações'):'lotes'}</div><div class="sum"><span>Perde no stop: <b class="down">${money(real)}</b></span><span>Risco: <b>${nf(real/cap*100)}%</b></span>${shares?'':`<span>${T.v}: <b>${money(units*size*T.pip/rate)}</b></span>`}</div>${pct>2?'<p class="note">Está a arriscar mais de 2% da conta numa só operação.</p>':''}`}
+function lote(){const T=LOT[lc.type],q=lotQuote(),f=(id,label,val,c='')=>`<label class="${c}">${label}<input id="l_${id}" type="text" inputmode="decimal" autocomplete="off" value="${esc(val)}"></label>`;
+ return`<div class="card"><div class="form"><label class="full">Instrumento<select id="l_type">${Object.entries(LOT).map(([k,v])=>`<option value="${k}" ${lc.type===k?'selected':''}>${v.n}</option>`).join('')}</select></label>${f('capital','Capital da conta ('+SYM[cur]+')',lotCapital())}${f('pct','Risco por operação (%)',lc.pct)}${f('stop','Distância do stop ('+T.u+')',lc.stop,'full')}<label>Moeda do instrumento<select id="l_quote">${['USD','EUR','GBP','JPY','CHF','CAD','AUD','NZD'].map(x=>`<option ${q===x?'selected':''}>${x}</option>`).join('')}</select></label>${q===cur?'':f('rate','Câmbio: 1 '+cur+' em '+q,lc.rate[cur+q]??'')}${lc.type==='stock'?'':f('contract',lc.type==='index'?'Valor de 1 ponto por lote ('+q+')':'Unidades em 1 lote',lotContract(),'full')}</div></div>
+<div class="card hero" id="lres" aria-live="polite">${lotResult()}</div>
+<p class="note">${q===cur?'':`Não há câmbio em direto: escreva quanto vale agora 1 ${cur} em ${q}. `}Confirme o tamanho do lote e o valor do ponto na sua corretora. O cálculo não inclui spread, comissões nem slippage.</p>`}
+let bkmsg='';
+function copia(){return`<div class="card"><h2>Guardar cópia</h2><p class="note">Cria um ficheiro com as operações, notas, playbooks e eventos. Guarde-o na app Ficheiros ou na iCloud.</p><button class="primary" id="bksave">Guardar cópia agora</button></div><div class="card"><h2>Repor uma cópia</h2><p class="note">Junta o conteúdo do ficheiro ao que já está na app.</p><label>Ficheiro de cópia<input id="bkfile" type="file" accept=".json,application/json"></label><p class="note" role="status">${esc(bkmsg)}</p></div>`}
+async function saveCopy(){const name='diario-copia-'+iso(new Date())+'.json',file=new File([JSON.stringify({app:'diario-de-trading',trades,events:mineEv,extra})],name,{type:'application/json'});
+ try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+async function loadCopy(f){try{const d=JSON.parse(await f.text());if(d.app!=='diario-de-trading'||![d.trades,d.events,d.extra].every(Array.isArray))throw 0;
+ const merge=(old,add)=>[...new Map(old.concat(add.filter(x=>x&&x.id)).map(x=>[x.id,x])).values()];
+ trades=merge(trades,d.trades);mineEv=merge(mineEv,d.events);extra=merge(extra,d.extra);local();saveLocalEv();saveLocalEx();bkmsg='Cópia reposta: '+d.trades.length+' operações.'}catch(e){bkmsg='Este ficheiro não é uma cópia do Diário de trading.'}render()}
+const V={
+copia,
+lote,
+playbook,
+notas,
+agenda,
+painel(){const l=pdone(),s=calc(l),cap=capital()||(demo()?10000:0),roi=cap?s.total/cap*100:null,open=mine().filter(t=>!closed(t));
+ const list=tradeTab==='open'?open:l.slice(-7).reverse();
+ const names=[...new Map(extra.filter(x=>x.type==='book').map(x=>x.name).concat(l.map(t=>t.strategy).filter(Boolean)).map(n=>[n.toLowerCase(),n])).values()];
+ const rows=list.map(t=>`<tr><td><b>${esc(t.symbol)}</b><div class="k">${fdate(cdate(t),{day:'2-digit',month:'2-digit'})}</div></td><td class="${t.side==='Venda'?'down':'up'}">${esc(t.side)}</td><td class="r">${closed(t)?`<span class="pill ${pnl(t)>0?'win':pnl(t)<0?'loss':''}">${money(pnl(t))}</span>`:'<span class="pill">Aberta</span>'}</td></tr>`).join('');
+ return`<div class="hello"><div><div class="hi">Olá!</div><div class="k">${l.length?`Registos de ${fdate(cdate(l[0]))} a ${fdate(cdate(l[l.length-1]))}`:'Sem operações fechadas neste período.'}</div></div>${periodBar()}</div>
+<div class="kpis">${kpi('Resultado líquido',money(s.total),s.n+' operações fechadas',cls(s.total))}${kpi('Taxa de acerto',nf(s.win)+'%',s.wins+' ganhas, '+s.losses+' perdidas')}${kpi('ROI líquido',roi===null?'—':nf(roi)+'%',cap?'sobre '+money(cap):'indique o capital no fim',cls(roi||0))}${kpi('Profit factor',s.pf===null?'—':nf(s.pf),'acima de 1 dá lucro')}${kpi('Expectativa',money(s.exp),'média por operação',cls(s.exp))}</div>
+<div class="board">${V.cal()}
+<div class="card"><div class="seg tabs" role="group" aria-label="Operações"><button data-tab="recent" class="${tradeTab==='recent'?'on':''}">Recentes</button><button data-tab="open" class="${tradeTab==='open'?'on':''}">Abertas (${open.length})</button></div>${list.length?`<table><tr><th>Ativo</th><th>Tipo</th><th class="r">Resultado</th></tr>${rows}</table>`:`<p class="note">Sem operações ${tradeTab==='open'?'abertas':'neste período'}.</p>`}<button class="link" data-v="ops">Ver todas as operações →</button></div>
+<div class="sidecol"><div class="card"><div class="k">Ganho médio</div><div class="v up">${money(s.avgW)}</div><div class="hint">por operação ganha</div></div><div class="card"><div class="k">Perda média</div><div class="v down">${money(s.avgL)}</div><div class="hint">por operação perdida</div></div>
+<div class="card books"><h2>Playbooks</h2>${names.map((n,i)=>{const r=calc(l.filter(t=>(t.strategy||'').toLowerCase()===n.toLowerCase()));return`<button class="book" data-v="playbook"><i style="background:${DOTS[i%DOTS.length]}"></i><span>${esc(n)}</span><b class="${cls(r.total)}">${money(r.total)}</b></button>`}).join('')||'<p class="note">Ainda não há estratégias.</p>'}<button class="link" data-v="playbook">Abrir o Playbook →</button></div></div></div>
+<div class="card"><h2>Curva de capital</h2>${chart(s.curve)}<p class="note">Drawdown máximo (maior queda desde um pico): <b class="down">${money(s.dd)}</b> · Comissões: ${money(s.fees)}</p></div>
+<div class="two">${donut(s)}${monthly()}</div>
+<div class="card"><label>Capital inicial em ${cur} (para o ROI)<input id="cap" type="number" step="any" min="0" placeholder="Ex.: 10000" value="${capital()||''}"></label></div>`},
+nova(){return`<div class="card"><h2>${editId?'Editar operação':'Nova operação'}</h2><form id="form" class="form">${field('symbol','Ativo','text','required placeholder="Ex.: SAP"')}${select('market','Mercado e moeda',[['Europa','Europa · €'],['EUA','EUA · $']])}${select('side','Tipo',['Compra','Venda'])}${field('qty','Quantidade','number','required step="any" min="0"')}${field('date','Data de entrada','date','required')}${field('dateOut','Data de saída','date')}${field('entry','Preço de entrada','number','required step="any" min="0"')}${field('exit','Preço de saída (vazio se aberta)','number','step="any" min="0"')}${field('manual','Resultado líquido da corretora (usar em forex e índices)','number','step="any"','full')}${field('stop','Stop loss (opcional)','number','step="any" min="0"')}${field('fees','Comissões totais','number','step="any" min="0"')}${field('mult','Multiplicador (ações: 1)','number','step="any" min="0"')}${field('strategy','Estratégia','text','','full')}<label class="full">Notas<textarea id="f_notes" rows="3">${esc(draft.notes)}</textarea></label><p class="note full" id="err">${esc(msg)}</p><button class="primary full" ${loaded?'':'disabled'}>Guardar operação</button>${editId?'<button type="button" id="cancel" class="full">Cancelar edição</button>':''}</form></div>`},
+ops(){return`<div class="card"><h2>Operações em ${cur}</h2>${table(mine().slice().sort((a,b)=>cdate(b).localeCompare(cdate(a))),true)}</div>`},
+cal(){const y=month.getFullYear(),m=month.getMonth(),first=(new Date(y,m,1).getDay()+6)%7,cells=Math.ceil((first+new Date(y,m+1,0).getDate())/7)*7,key=iso(new Date(y,m,1)).slice(0,7),today=iso(new Date());
+ const mt=done().filter(t=>cdate(t).startsWith(key)),s=calc(mt),cap=capital()||(demo()?10000:0),by={};mt.forEach(t=>by[cdate(t)]=(by[cdate(t)]||0)+pnl(t));
+ let c=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(d=>`<div class="h">${d}</div>`).join('');
+ for(let i=0;i<cells;i++){const x=new Date(y,m,1-first+i),k=iso(x),v=by[k];
+  c+=`<button class="d${x.getMonth()===m?'':' out'}${v>0?' win':v<0?' loss':''}${k===today?' today':''}${k===selDay?' sel':''}" data-day="${k}" aria-label="${fdate(k)}${v===undefined?'':': '+money(v)}">${x.getDate()}${v===undefined?'':`<b>${short(v)}</b>`}</button>`}
+ const day=selDay&&selDay.startsWith(key)?mt.filter(t=>cdate(t)===selDay):null;
+ return`<div class="card"><div class="row"><button data-m="-1" aria-label="Mês anterior">‹</button><button data-m="1" aria-label="Mês seguinte">›</button><h2 class="month">${month.toLocaleDateString('pt-PT',{month:'long',year:'numeric'})}</h2></div><div class="sum"><span>Resultado: <b class="${cls(s.total)}">${money(s.total)}</b></span><span>ROI: <b>${cap?nf(s.total/cap*100)+'%':'—'}</b></span><span>Operações: <b>${s.n}</b></span></div><div class="cal">${c}</div>${day?`<p class="note">${fdate(selDay)}</p>${day.map(t=>`<div class="ev"><span><b>${esc(t.symbol)}</b> · ${esc(t.side)}</span><b class="${cls(pnl(t))}">${money(pnl(t))}</b></div>`).join('')||'<p class="note">Sem operações fechadas neste dia.</p>'}`:'<p class="note">Toque num dia para ver as operações.</p>'}</div>`},
+stats(){const s=calc(pdone()),po=s.avgL?s.avgW/-s.avgL:null;return`<div class="row">${periodBar()}</div><div class="grid">${tile('Ganho médio',money(s.avgW),cls(s.avgW))}${tile('Perda média',money(s.avgL),cls(s.avgL))}${tile('Rácio ganho/perda',po===null?'—':po.toFixed(2))}${tile('Melhor operação',money(s.best),cls(s.best))}${tile('Pior operação',money(s.worst),cls(s.worst))}${tile('Vitórias seguidas (máx.)',s.mw)}${tile('Derrotas seguidas (máx.)',s.ml)}${tile('Duração média',s.days.toFixed(1)+' dias')}${tile('Lucro bruto',money(s.gross),'up')}${tile('Perda bruta',money(s.grossL),s.grossL?'down':'')}${tile('Comissões',money(s.fees))}${tile('R médio ('+s.nR+' com stop)',s.R===null?'—':s.R.toFixed(2)+' R',cls(s.R||0))}</div>${drawdown(s.curve)}<div class="two">${donut(s)}${monthly()}</div>${group('Por ativo',t=>t.symbol)}${group('Por estratégia',t=>t.strategy)}${group('Por tipo (compra ou venda)',t=>t.side)}${group('Por dia da semana',t=>new Date(cdate(t)+'T12:00').toLocaleDateString('pt-PT',{weekday:'long'}))}`}
+};
+function render(){
+ $('nav').innerHTML=Object.entries(VIEWS).filter(([k])=>k!=='nova').map(([k,v])=>`<button data-v="${k}" class="${view===k?'on':''}" ${view===k?'aria-current="page"':''}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>${v}</button>`).join('');
+ $('title').textContent=view==='nova'&&editId?'Editar operação':VIEWS[view];
+ $('curs').innerHTML=['EUR','USD'].map(c=>`<button data-c="${c}" class="${cur===c?'on':''}" aria-label="${c}">${SYM[c]} ${c}</button>`).join('');
+ const ex=demo()&&view!=='nova'&&view!=='agenda'&&view!=='playbook'&&view!=='notas'&&view!=='lote'&&view!=='copia';
+ $('main').innerHTML=(ex?'<p class="note"><b>Exemplo:</b> estes valores são fictícios e desaparecem quando guardar a primeira operação.</p>':'')+V[view]();
+}
+function closeMenu(){document.body.classList.remove('open');$('menu').setAttribute('aria-expanded','false')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(b.id==='bksave'){saveCopy();return}
+ if(b.id==='menu'){document.body.classList.add('open');$('menu').setAttribute('aria-expanded','true');return}
+ if(b.id==='shade')return closeMenu();
+ if(d.v){closeMenu();window.scrollTo(0,0)}
+ if(d.v){view=d.v;if(view==='nova'&&!draft.date)draft=blank();msg='';askDel=null}
+ else if(d.c){cur=d.c;selDay=null}
+ else if(d.p)period=d.p;
+ else if(d.tab)tradeTab=d.tab;
+ else if(d.day){selDay=selDay===d.day?null:d.day;const x=new Date(d.day+'T12:00');month=new Date(x.getFullYear(),x.getMonth(),1)}
+ else if(d.m)month=new Date(month.getFullYear(),month.getMonth()+ +d.m,1);
+ else if(d.edit){const t=trades.find(t=>t.id===d.edit);if(!t)return;editId=t.id;draft={...t,stop:t.stop||'',manual:t.manual??''};view='nova';msg=''}
+ else if(d.del){if(askDel!==d.del){askDel=d.del}else{askDel=null;await remove(d.del)}}
+ else if(d.r)region=d.r;
+ else if(d.high)onlyHigh=!onlyHigh;
+ else if(d.evdel){try{if(evCol)await evCol.doc(d.evdel).delete();mineEv=mineEv.filter(x=>x.id!==d.evdel);if(!evCol)saveLocalEv()}catch(err){evMsg='Não foi possível apagar.'}}
+ else if(d.exdel){if(askDel!==d.exdel)askDel=d.exdel;else{askDel=null;try{await delEx(d.exdel)}catch(err){$('status').textContent='Não foi possível apagar.'}}}
+ else if(b.id==='cancel'){editId=null;draft=blank();view='ops'}
+ else return;
+ render();});
+document.addEventListener('input',e=>{const i=e.target.id;if(i.startsWith('l_')){const k=i.slice(2),v=e.target.value;
+  if(k==='type'){lc.type=v;lc.stop='';lc.quote=LOT[v].q}else if(k==='quote')lc.quote=v;else if(k==='capital')lc.capital[cur]=v;else if(k==='contract')lc.contract[lc.type]=v;else if(k==='rate')lc.rate[cur+lotQuote()]=v;else lc[k]=v;
+  saveLot();if(k==='type'||k==='quote')render();else $('lres').innerHTML=lotResult();return}if(i.startsWith('b_'))bk[i.slice(2)]=e.target.value;if(i.startsWith('n_'))nt[i.slice(2)]=e.target.value;if(e.target.id.startsWith('e_'))evDraft[e.target.id.slice(2)]=e.target.value;if(e.target.id.startsWith('f_'))draft[e.target.id.slice(2)]=e.target.value});
+document.addEventListener('change',e=>{if(e.target.id==='bkfile'){const f=e.target.files[0];if(f)loadCopy(f);return}if(e.target.id==='cap'&&loaded){putEx('capital-'+cur,{type:'capital',value:+e.target.value||0}).then(render).catch(()=>{$('status').textContent='Não foi possível guardar o capital.'});return}if(e.target.id==='m_sel'){evMonth=e.target.value;render()}});
+document.addEventListener('submit',async e=>{e.preventDefault();if(!loaded)return;
+ if(e.target.id==='bkform'||e.target.id==='ntform'){const isB=e.target.id==='bkform';const d=isB?{type:'book',name:bk.name.trim(),rules:bk.rules.trim()}:{type:'note',date:nt.date||iso(new Date()),text:nt.text.trim()};
+  if(isB?!d.name:!d.text)return;try{await putEx((isB?'b':'n')+Date.now().toString(36),d);if(isB)bk={name:'',rules:''};else nt={date:'',text:''}}catch(err){$('status').textContent='Não foi possível guardar.'}return render()}
+ if(e.target.id==='evform'){const ev={...evDraft,imp:+evDraft.imp,name:evDraft.name.trim()};if(!ev.name||!ev.date)return;const id='e'+Date.now().toString(36);
+  try{if(evCol)await evCol.doc(id).set(ev);mineEv=mineEv.filter(x=>x.id!==id).concat({...ev,id});if(!evCol)saveLocalEv();evMsg=ev.date<iso(new Date())?'Guardado. Só aparecem eventos a partir de hoje.':'';evDraft={...evDraft,name:''}}catch(err){evMsg='Não foi possível guardar.'}return render()}
+ const n=x=>Number(x||0);
+ const t={symbol:draft.symbol.trim().toUpperCase(),market:draft.market,side:draft.side,date:draft.date,dateOut:draft.exit===''&&(draft.manual===''||draft.manual==null)?'':(draft.dateOut||draft.date),entry:n(draft.entry),exit:draft.exit===''?'':n(draft.exit),qty:n(draft.qty),mult:n(draft.mult)||1,fees:n(draft.fees),stop:n(draft.stop),manual:draft.manual===''||draft.manual==null?'':n(draft.manual),strategy:draft.strategy.trim(),notes:draft.notes.trim()};
+ if(!t.symbol||!t.qty){msg='Indique o ativo e uma quantidade maior que zero.';return render()}
+ if(t.dateOut&&t.dateOut<t.date){msg='A data de saída é anterior à de entrada.';return render()}
+ const id=editId||'t'+Date.now().toString(36);
+ try{await save(id,t)}catch(err){msg='Não foi possível guardar. Tente de novo.';return render()}
+ cur=t.market==='EUA'?'USD':'EUR';editId=null;draft=blank();msg='';view='ops';render();});
+function local(){try{localStorage.setItem('trades',JSON.stringify(trades))}catch(e){$('status').textContent='Este navegador não está a guardar os dados. Vão perder-se ao fechar.'}}
+function upsert(id,t){trades=trades.filter(x=>x.id!==id).concat({...t,id})}
+async function save(id,t){if(col)await col.doc(id).set(t);upsert(id,t);if(!col)local()}
+async function remove(id){try{if(col)await col.doc(id).delete();trades=trades.filter(x=>x.id!==id);if(!col)local()}catch(e){$('status').textContent='Não foi possível apagar. Tente de novo.'}}
+function offline(){col=null;try{extra=JSON.parse(localStorage.getItem('extra'))||[]}catch(e){}try{mineEv=JSON.parse(localStorage.getItem('events'))||[]}catch(e){}try{trades=JSON.parse(localStorage.getItem('trades'))||[]}catch(e){}loaded=true;$('status').textContent='Guardado só neste telemóvel. Faça uma cópia de segurança de vez em quando.';render()}
+async function init(){
+ if(!window.claude?.use)return offline();
+ const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+ if(!db||!user)return offline();
+ const id=await user.id();if(!id)return offline();
+ col=db.collection('data/users/'+id);
+ evCol=db.collection('data/users/'+id+'/lists/events');
+ exCol=db.collection('data/users/'+id+'/lists/extra');
+ exCol.onSnapshot(s=>{extra=s.docs.map(d=>({...d.data(),id:d.id}));if((['painel','playbook','notas'].includes(view)&&!bk.name&&!nt.text)||(view==='lote'&&!document.activeElement.id.startsWith('l_')))render()},()=>{});
+ db.doc('news/latest').onSnapshot(d=>{news=d.exists?d.data():null;if(view==='agenda'&&!evDraft.name)render()},()=>{});
+ evCol.onSnapshot(s=>{mineEv=s.docs.map(d=>({...d.data(),id:d.id}));if(view==='agenda'&&!evDraft.name)render()},()=>{evMsg='Não foi possível ler os seus eventos.'});
+ const timer=setTimeout(()=>{if(!loaded)$('status').textContent='Ainda sem resposta. Verifique a ligação à internet.'},10000);
+ col.onSnapshot(s=>{clearTimeout(timer);trades=s.docs.map(d=>({...d.data(),id:d.id}));loaded=true;$('status').textContent='Guardado na sua conta, visível apenas para si.';if(view!=='nova'||!$('form')||$('form').querySelector('button.primary').disabled)render()},
+  ()=>{clearTimeout(timer);$('status').textContent='Não foi possível ler as operações. Abra a página novamente.'});
+}
+function start(s){if(s&&s.view){view=s.view;cur=s.cur;editId=s.editId;draft=s.draft;if(s.lc)lc=s.lc}render();init().catch(offline)}
+window.claude?.hot?.snapshot?.(()=>({view,cur,editId,draft,lc}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{});</script>
+</body>
+</html>
