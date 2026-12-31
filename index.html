@@ -138,6 +138,7 @@ body.entrar #page main>*{animation:sobe .6s .55s cubic-bezier(.2,.7,.2,1) both}
 body.entrar #page main>:nth-child(1){animation-delay:.3s}body.entrar #page main>:nth-child(2){animation-delay:.38s}body.entrar #page main>:nth-child(3){animation-delay:.46s}
 @keyframes sobe{from{opacity:0;translate:0 18px}}
 @media(prefers-reduced-motion:reduce){#gate,#gate[hidden]{transition:none}body.entrar #page *,#emailbox{animation:none!important}}
+.brand .logoA{width:40px;height:30px;flex:none}
 </style>
 <style id="tema">
 :root{--bg:#070405;--card:#140c0c;--line:#3a2a1c;--acc:#d8121f;--gold:#f0c46a;--mute:#a89a8c;--ink:#f8f2e8}
@@ -189,10 +190,10 @@ body{background:radial-gradient(120% 55% at 100% 0,rgba(216,18,31,.24),transpare
 <text x="451" y="1047" font-size="26" fill="#a19d9d" textLength="180" lengthAdjust="spacingAndGlyphs">Login por e-mail</text></g>
 <a id="ggoogle" href="#" aria-label="Continuar com o Google"><rect x="190" y="803" width="643" height="97" rx="10"/></a><a id="gmail" href="#" aria-label="Login por e-mail"><rect x="350" y="1000" width="324" height="76"/></a></svg><p id="gatemsg" role="status"></p><form id="emailbox" hidden><h2>Login por e-mail</h2><label>Email<input id="em" type="email" autocomplete="username" required></label><label>Palavra-passe<input id="pw" type="password" autocomplete="current-password" required></label><p class="note" id="loginmsg" role="alert"></p><button class="primary" id="enter">Entrar</button><button type="button" id="emailclose">Voltar</button></form></div>
 <aside id="side">
-<div class="brand"><span class="mark" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" style="stroke:#1b0d02"><path d="M7 3v4M7 17v4M4.5 7h5v10h-5zM17 2v3M17 14v5M14.5 5h5v9h-5z"/></svg></span>Alpha FX</div>
+<div class="brand"><svg class="logoA" viewBox="430 30 850 625" aria-hidden="true"><path fill="#e2bc6e" d="M786 42L946 316L849 353L786 243L652 470L490 640L438 644ZM531 644C700 440 960 305 1268 269C1080 320 940 385 850 455C780 510 720 575 670 644ZM916 477L1001 413L1135 644L1017 644Z"/></svg>Alpha FX</div>
 <button class="primary" data-v="nova">+ Nova operação</button>
 <nav id="nav" aria-label="Menu"></nav>
-<div class="conta"><div id="who"></div><div id="syncmsg" role="status"></div><button type="button" id="logout">Terminar sessão</button></div>
+<div class="conta"><div id="who"></div><div id="syncmsg" role="status"></div><button type="button" id="syncnow">Sincronizar agora</button><button type="button" id="logout">Terminar sessão</button></div>
 </aside>
 <button id="shade" aria-label="Fechar menu"></button>
 <div id="lightbox" hidden role="dialog" aria-label="Foto da operação"><button id="lbclose">Fechar</button><div id="lbbody"></div></div>
@@ -200,7 +201,7 @@ body{background:radial-gradient(120% 55% at 100% 0,rgba(216,18,31,.24),transpare
 <header><button id="menu" aria-expanded="false" aria-controls="side"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menu</button><h1 id="title">Painel</h1><div id="curs" class="seg" role="group" aria-label="Moeda"></div></header>
 <p class="status" id="status">A carregar as suas operações…</p>
 <div id="graf" class="card" hidden><div class="row" id="syms" role="group" aria-label="Ativo"></div><p class="note" id="grafmsg" role="status"></p><div id="chartbox" style="height:max(440px,calc(100vh - 250px))"></div><p class="note">Gráfico do <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a>. Precisa de internet. Os desenhos não ficam guardados.</p></div>
-<div id="heat" class="card" hidden><h2>Mapa de calor</h2><div class="row" role="group" aria-label="Mapa de calor"><button data-heat="forex">Moedas</button><button data-heat="stock">Ações</button></div><p class="note" id="heatmsg" role="status">Toque em Moedas ou Ações para carregar.</p><div id="heatbox"></div></div>
+<div id="heat" class="card" hidden><h2>Mapa de calor</h2><div class="row" role="group" aria-label="Mapa de calor"><button data-heat="forex">Moedas</button><button data-heat="stock">Ações</button><button data-heat="crypto">Cripto</button></div><p class="note" id="heatmsg" role="status">Toque em Moedas, Ações ou Cripto para carregar.</p><div id="heatbox"></div></div>
 <div id="live" class="card" hidden style="padding:8px"><p class="note" id="livemsg" role="status"></p><div id="livebox" style="height:max(560px,calc(100vh - 190px))"></div></div>
 <main id="main"></main>
 </div>
@@ -585,6 +586,7 @@ function heat(kind){const box=$('heatbox');document.querySelectorAll('[data-heat
  if(!navigator.onLine){box.innerHTML='';$('heatmsg').textContent='Sem internet. Tente de novo quando houver ligação.';return}
  $('heatmsg').textContent='';
  const base={colorTheme:'dark',width:'100%',height:460,isTransparent:true};
+ if(kind==='crypto')return tvframe(box,'crypto-coins-heatmap',{...base,dataSource:'Crypto',blockSize:'market_cap_calc',blockColor:'change',hasTopBar:true,isDataSetEnabled:false,isZoomEnabled:true,hasSymbolTooltip:true},460);
  tvframe(box,kind==='forex'?'forex-heat-map':'stock-heatmap',kind==='forex'?{...base,currencies:['EUR','USD','JPY','GBP','CHF','AUD','CAD','NZD']}:{...base,dataSource:'SPX500',grouping:'sector',blockSize:'market_cap_basic',blockColor:'change',exchanges:[],hasTopBar:true,isDataSetEnabled:true,isZoomEnabled:true,hasSymbolTooltip:true},460)}
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-heat]');if(b)heat(b.dataset.heat)});
 function graf(){const el=$('graf');el.hidden=view!=='graf';$('heat').hidden=el.hidden;if(el.hidden)return;

@@ -5,7 +5,7 @@ const q=id=>document.getElementById(id);
 const COLS=['trades','events','extra'];
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
-let ses=read('sessao',null),busy=false,again=false,last=0,seen='';
+let okAt=0,ses=read('sessao',null),busy=false,again=false,last=0,seen='';
 const stable=v=>Array.isArray(v)?'['+v.map(stable).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+stable(v[k])).join(',')+'}':JSON.stringify(v);
 const hash=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}return(a>>>0).toString(36)+(b>>>0).toString(36)+s.length};
 const status=t=>{q('syncmsg').textContent=t};
@@ -81,7 +81,7 @@ async function sync(){
   write('sync-owner',uid);
   const{changed,gone}=await records(uid);if(changed)refresh();
   if(await photos(uid,gone))refresh();
-  seen=fingerprint();last=Date.now();q('status').textContent='Guardado neste aparelho e na sua conta.';status('Sincronizado às '+new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}))}
+  seen=fingerprint();last=Date.now();okAt=last;q('status').textContent='Guardado neste aparelho e na sua conta.';status('Sincronizado às '+new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}))}
  catch(e){last=Date.now();status('Não foi possível sincronizar. Volto a tentar.'+(e.status?' ('+e.status+')':''))}
  finally{busy=false;if(again){again=false;setTimeout(sync,500)}}}
 
@@ -110,7 +110,11 @@ q('emailbox').onsubmit=async e=>{e.preventDefault();const b=q('enter');b.disable
  try{await auth('password',{email:q('em').value.trim(),password:q('pw').value});q('pw').value='';q('loginmsg').textContent='';q('emailbox').hidden=true;entered(true)}
  catch(err){q('loginmsg').textContent=err.status===400?'Email ou palavra-passe errados.':err.status===429?'Demasiadas tentativas. Aguarde um pouco.':'Não foi possível ligar. Verifique a internet.'}
  b.disabled=false};
-q('logout').onclick=async()=>{if(!confirm('Terminar sessão neste aparelho?'))return;await sync();
+// sincroniza já e diz se ficou tudo enviado
+async function now(){const from=Date.now();while(busy)await new Promise(r=>setTimeout(r,200));await sync();return okAt>=from}
+q('syncnow').onclick=async()=>{const b=q('syncnow');b.disabled=true;await now();b.disabled=false};
+q('logout').onclick=async()=>{if(!confirm('Terminar sessão neste aparelho?'))return;
+ if(!await now()&&!confirm('Não consegui sincronizar. O que falta fica guardado neste aparelho e sobe quando voltar a entrar. Terminar mesmo assim?'))return;
  try{await api('/auth/v1/logout?scope=local',{method:'POST'})}catch(e){}drop('')};
 addEventListener('online',sync);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
