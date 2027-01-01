@@ -85,9 +85,6 @@ async function sync(){
  catch(e){last=Date.now();status('Não foi possível sincronizar. Volto a tentar.'+(e.status?' ('+e.status+')':''))}
  finally{busy=false;if(again){again=false;setTimeout(sync,500)}}}
 
-// no Mac e em ecrãs deitados, o ecrã de entrada cabe inteiro
-const fit=()=>q('gatesvg').setAttribute('preserveAspectRatio',innerWidth/innerHeight>.67?'xMidYMid meet':'xMidYMid slice');
-addEventListener('resize',fit);fit();
 q('gmail').onclick=e=>{e.preventDefault();q('emailbox').hidden=false;q('em').focus()};
 q('ggoogle').onclick=async e=>{e.preventDefault();q('gatemsg').textContent='A abrir o Google…';
  const b64=a=>btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
