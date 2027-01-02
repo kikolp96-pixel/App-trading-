@@ -94,8 +94,39 @@ q('ggoogle').onclick=async e=>{e.preventDefault();q('gatemsg').textContent='A ab
   localStorage.setItem('google-ver',ver);
   location.assign(URL_+'/auth/v1/authorize?'+new URLSearchParams({provider:'google',redirect_to:location.origin+location.pathname,code_challenge:ch,code_challenge_method:'s256'}))}
  catch(err){q('gatemsg').textContent='Não foi possível ligar. Verifique a internet.'}};
-function entered(fresh){q('gatemsg').textContent='';gate(false);
- if(fresh){scrollTo(0,0);document.body.classList.add('entrar');setTimeout(()=>document.body.classList.remove('entrar'),1800)}q('who').textContent=ses.email;sync()}
+// entrada: do ecrã de login até ao painel (toque, clique ou tecla saltam)
+const A_PATH='M786 42L946 316L849 353L786 243L652 470L490 640L438 644ZM531 644C700 440 960 305 1268 269C1080 320 940 385 850 455C780 510 720 575 670 644ZM916 477L1001 413L1135 644L1017 644Z';
+function intro(){
+ const anims=[],timers=[];let o;
+ const end=()=>{timers.forEach(clearTimeout);anims.forEach(a=>{try{a.finish()}catch(e){}});gate(false);o?.remove();removeEventListener('keydown',end)};
+ try{
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!document.body.animate){gate(false);return}
+  const W=innerWidth,H=innerHeight,r=document.querySelector('.gsim')?.getBoundingClientRect();
+  const w=r&&r.width||150,h=r&&r.height||w*625/850,x=r&&r.width?r.left:(W-w)/2,y=r&&r.width?r.top:H*.44-h/2,cy=H*.44-(y+h/2),cx=W/2-(x+w/2);
+  const ez='cubic-bezier(.45,0,.2,1)',out='cubic-bezier(.16,1,.3,1)';
+  const an=(e,k,delay,duration,easing=ez,fill='both')=>anims.push(e.animate(k,{delay,duration,easing,fill}));
+  const el=(css,p=o)=>{const d=document.createElement('div');d.style.cssText=css;p.append(d);return d};
+  o=document.createElement('div');o.id='intro';o.setAttribute('aria-hidden','true');o.style.cssText='position:fixed;inset:0;z-index:200;overflow:hidden;cursor:pointer';document.body.append(o);
+  an(el('position:absolute;inset:0;background:#000'),[{opacity:0},{opacity:1,offset:.22},{opacity:1,offset:.5},{opacity:0}],100,3150,'linear');
+  const s=Math.min(760,Math.max(W,H)*.75);
+  an(el(`position:absolute;left:${W/2-s/2}px;top:${H*.44-s/2}px;width:${s}px;height:${s}px;background:radial-gradient(closest-side,rgba(232,196,120,.34),rgba(212,171,92,.1) 55%,transparent)`),
+   [{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'scale(1)',offset:.45},{opacity:.9,transform:'scale(1.08)',offset:.65},{opacity:0,transform:'scale(1.7)'}],250,2400);
+  const m=el(`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px`);
+  m.innerHTML=`<svg viewBox="430 30 850 625" style="display:block;width:100%;height:100%"><defs><linearGradient id="iau" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#a87c32"/><stop offset=".55" stop-color="#f8e0a0"/><stop offset="1" stop-color="#d4ab5c"/></linearGradient><linearGradient id="ibr"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="icl"><path d="${A_PATH}"/></clipPath></defs><path fill="url(#iau)" d="${A_PATH}"/><g clip-path="url(#icl)"><rect x="180" y="0" width="220" height="700" fill="url(#ibr)"/></g></svg>`;
+  an(m,[{transform:'none',opacity:1},{transform:`translate(${cx}px,${cy}px) scale(1.35)`,opacity:1,offset:.38},{transform:`translate(${cx}px,${cy}px) scale(1.42)`,opacity:1,offset:.64},{transform:`translate(${cx}px,${cy}px) scale(4.2)`,opacity:0}],200,2200);
+  an(m.querySelector('rect'),[{transform:'translateX(0)'},{transform:'translateX(1150px)'}],900,900,'ease-in-out');
+  const t=el(`position:absolute;left:0;right:0;top:${H*.44+h*.92+30}px;text-align:center;font:500 14px system-ui,sans-serif;letter-spacing:.5em;text-indent:.5em;color:#e8c883`);t.textContent='BEM-VINDO';
+  an(t,[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none',offset:.3},{opacity:1,offset:.72},{opacity:0,transform:'translateY(-8px)'}],800,1300);
+  // o login desaparece já por baixo do preto; o painel entra bloco a bloco
+  timers.push(setTimeout(()=>{gate(false);scrollTo(0,0)},850));
+  timers.push(setTimeout(()=>{const wide=matchMedia('(min-width: 900px)').matches;
+   const blocks=[...document.querySelectorAll('#page>header,#main .kpi,#main .card,#main>*:not(.kpi):not(.card)')].filter(e=>!e.querySelector('.kpi,.card')&&e.getBoundingClientRect().top<innerHeight&&e.offsetHeight);
+   blocks.forEach((e,i)=>an(e,[{opacity:0,translate:'0 34px',scale:'.975',filter:'blur(7px)'},{opacity:1,translate:'0 0',scale:'1',filter:'blur(0px)'}],500+Math.min(i,10)*110,800,out,'backwards'));
+   if(wide)[q('side')].concat([...document.querySelectorAll('#nav button')]).forEach((e,i)=>e&&an(e,[{opacity:0,translate:'-22px 0'},{opacity:1,translate:'0 0'}],i?350+i*60:150,700,out,'backwards'))},1650));
+  timers.push(setTimeout(end,4400));
+  o.onclick=end;addEventListener('keydown',end);
+ }catch(e){end()}}
+function entered(fresh){q('gatemsg').textContent='';if(fresh)intro();else gate(false);q('who').textContent=ses.email;sync()}
 // regresso do Google
 async function back(){const u=new URL(location.href),code=u.searchParams.get('code'),h=new URLSearchParams(u.hash.slice(1)),bad=u.searchParams.get('error_description')||h.get('error_description');
  if(!code&&!bad)return;history.replaceState(null,'',u.pathname);const ver=localStorage.getItem('google-ver');localStorage.removeItem('google-ver');
